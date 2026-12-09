@@ -4,11 +4,17 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = Number(process.env.PORT) || 4321;
+// Settings come from the environment; the defaults are the same as before.
+//   PORT      port to listen on (default 4321; 0 = pick a free port)
+//   DATA_FILE path of the data file (default ./data.json; .bak and .tmp sit next to it)
+//   MUSIC_DIR folder with your audio files (default ./music)
+const envPort = process.env.PORT === undefined || process.env.PORT === '' ? NaN : Number(process.env.PORT);
+const PORT = Number.isInteger(envPort) && envPort >= 0 ? envPort : 4321;
 const ROOT = __dirname;
 const PUBLIC = path.join(ROOT, 'public');
-const MUSIC = path.join(ROOT, 'music');
-const DATA = path.join(ROOT, 'data.json');
+const MUSIC = path.resolve(process.env.MUSIC_DIR || path.join(ROOT, 'music'));
+const DATA = path.resolve(process.env.DATA_FILE || path.join(ROOT, 'data.json'));
+const SCHEMA_VERSION = 1;
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -20,6 +26,30 @@ const TYPES = {
 const AUDIO = new Set(['.mp3', '.m4a', '.ogg', '.opus', '.wav', '.flac', '.aac', '.webm']);
 
 fs.mkdirSync(MUSIC, { recursive: true });
+fs.mkdirSync(path.dirname(DATA), { recursive: true });
+
+// Bring an older data file up to the current shape. Files without
+// "schemaVersion" (written before it existed) get it, plus any missing lists.
+function migrate(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('data must be an object');
+  const out = { ...d };
+  if (!Number.isInteger(out.schemaVersion) || out.schemaVersion < 1) {
+    for (const k of ['links', 'ideas', 'videos', 'songs']) if (!Array.isArray(out[k])) out[k] = [];
+    if (!out.settings || typeof out.settings !== 'object') out.settings = {};
+    out.schemaVersion = SCHEMA_VERSION;
+  }
+  return out;
+}
+
+// Save safely: write a temp file, keep the old file as .bak, then rename the
+// temp file over data.json. A crash can never leave a half-written data.json.
+function writeDataAtomic(file, text, ops = fs) {
+  const tmp = file + '.tmp';
+  const fd = ops.openSync(tmp, 'w');
+  try { ops.writeSync(fd, text); ops.fsyncSync(fd); } finally { ops.closeSync(fd); }
+  if (ops.existsSync(file)) ops.copyFileSync(file, file + '.bak');
+  ops.renameSync(tmp, file);
+}
 
 function send(res, code, body, type = 'application/json; charset=utf-8') {
   res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' });
@@ -86,15 +116,13 @@ const server = http.createServer(async (req, res) => {
   try {
     if (p === '/api/data' && req.method === 'GET') {
       if (!fs.existsSync(DATA)) return send(res, 200, null);
-      return send(res, 200, fs.readFileSync(DATA, 'utf8'));
+      return send(res, 200, migrate(JSON.parse(fs.readFileSync(DATA, 'utf8'))));
     }
     if (p === '/api/data' && req.method === 'PUT') {
       const body = await readBody(req);
-      JSON.parse(body); // validate
-      const tmp = DATA + '.tmp';
-      fs.writeFileSync(tmp, body);
-      if (fs.existsSync(DATA)) fs.copyFileSync(DATA, DATA + '.bak');
-      fs.renameSync(tmp, DATA);
+      let parsed;
+      try { parsed = migrate(JSON.parse(body)); } catch (e) { return send(res, 400, { error: 'bad data: ' + e.message }); }
+      writeDataAtomic(DATA, JSON.stringify(parsed));
       return send(res, 200, { ok: true });
     }
     if (p === '/api/music') return send(res, 200, listMusic());
@@ -127,6 +155,10 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Tidy Nook is open at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  server.listen(PORT, '127.0.0.1', () => {
+    console.log(`Tidy Nook is open at http://localhost:${server.address().port}`);
+  });
+}
+
+module.exports = { server, migrate, writeDataAtomic, SCHEMA_VERSION };
