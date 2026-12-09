@@ -2,10 +2,24 @@
 
 A cozy little home page that runs on your own computer: your most-used links, a jar of ideas to research, a watch-later wall for YouTube, and a little radio for background music.
 
+## Screenshot
+
+<!-- TODO: add screenshot docs/screenshot.png -->
+
+**Tech stack:** Node.js built-in `http`, vanilla HTML/CSS/JS, no dependencies.
+
+**Requirements:** Node.js 18 or newer.
+
 ## Run it
 
 ```
 node server.js
+```
+
+or, with npm:
+
+```
+npm start
 ```
 
 Then open **http://localhost:4321**.
@@ -39,3 +53,7 @@ Keyboard: `/` search · `space` play/pause · `n` next song · `t` tidy.
 ## Your data
 
 Everything is saved to `data.json` in this folder, and the previous version is kept as `data.json.bak`. A copy is also kept in your browser. Use *export backup* / *import* in the footer to move your data around.
+
+## License
+
+MIT. See LICENSE.

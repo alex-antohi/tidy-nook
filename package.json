@@ -1,0 +1,10 @@
+{
+  "name": "tidy-nook",
+  "version": "1.0.0",
+  "description": "A cozy local browser start page: link shelf, ideas, YouTube watch-later wall and a little music player.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
