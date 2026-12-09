@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "schemaVersion": 1,
+  "links": [
+    { "id": "d1", "url": "https://en.wikipedia.org/", "name": "Wikipedia", "shelf": "read", "color": "butter", "visits": 12, "added": 1700000000000 },
+    { "id": "d2", "url": "https://developer.mozilla.org/", "name": "MDN Web Docs", "shelf": "work", "color": "blue", "visits": 9, "added": 1700000001000 },
+    { "id": "d3", "url": "https://www.openstreetmap.org/", "name": "OpenStreetMap", "shelf": "fun", "color": "sage", "visits": 5, "added": 1700000002000 },
+    { "id": "d4", "url": "https://archive.org/", "name": "Internet Archive", "shelf": "read", "color": "lilac", "visits": 4, "added": 1700000003000 },
+    { "id": "d5", "url": "https://example.com/", "name": "Example", "shelf": "work", "color": "peach", "visits": 2, "added": 1700000004000 },
+    { "id": "d6", "url": "https://www.gutenberg.org/", "name": "Project Gutenberg", "shelf": "read", "color": "pink", "visits": 1, "added": 1700000005000 }
+  ],
+  "ideas": [
+    { "id": "i1", "text": "How do sourdough starters work? #cooking", "done": false, "created": 1700000010000 },
+    { "id": "i2", "text": "Learn the names of ten constellations #stars", "done": false, "created": 1700000011000 },
+    { "id": "i3", "text": "Plan a small herb shelf for the window #garden", "done": false, "created": 1700000012000 },
+    { "id": "i4", "text": "Try the new bread recipe #cooking", "done": true, "created": 1700000013000 }
+  ],
+  "videos": [
+    { "id": "v1", "vid": "jNQXAC9IVRw", "title": "Me at the zoo", "author": "jawed", "added": 1700000020000, "watched": false }
+  ],
+  "songs": [
+    { "id": "s1", "vid": "jNQXAC9IVRw", "title": "Sample song (demo)", "author": "" }
+  ],
+  "settings": { "tidy": false, "linkSort": "visits", "shelf": "", "volume": 60, "shuffle": false, "loop": "all", "last": null, "vtab": "todo" }
+}

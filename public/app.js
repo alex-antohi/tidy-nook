@@ -11,7 +11,10 @@
   const COLORS = ['butter', 'pink', 'sage', 'blue', 'lilac', 'peach'];
 
   /* ================= storage ================= */
-  const LS_KEY = 'tidy-nook-data';
+  // Demo mode (?demo, or hosted on github.io): no server, invented sample data,
+  // and everything is kept in this browser under its own key.
+  const DEMO = new URLSearchParams(location.search).has('demo') || /.github.io$/.test(location.hostname);
+  const LS_KEY = DEMO ? 'tidy-nook-demo' : 'tidy-nook-data';
   const DEFAULT = () => ({
     version: 1,
     links: [],
@@ -21,7 +24,7 @@
     settings: { tidy: false, linkSort: 'visits', shelf: '', volume: 60, shuffle: false, loop: 'all', last: null, vtab: 'todo' },
   });
   let data = DEFAULT();
-  let serverOK = location.protocol.startsWith('http');
+  let serverOK = !DEMO && location.protocol.startsWith('http');
   let saveTimer = null;
 
   function normalize(d) {
@@ -48,6 +51,9 @@
     }
     let fromLocal = null;
     try { fromLocal = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch {}
+    if (DEMO && !fromLocal) {
+      try { fromLocal = await (await fetch('demo-data.json')).json(); } catch {}
+    }
     data = normalize(fromServer || fromLocal);
   }
 
@@ -827,7 +833,8 @@
     const last = data.settings.last && queue().find((t) => t.key === data.settings.last);
     if (last) player.play(last, { autoplay: false });
     else if (data.songs.length) player.preloadYt();
-    if (!serverOK) toast('Running without the server — data is kept in this browser only');
+    if (DEMO) toast('Demo mode — sample data, kept in this browser only');
+    else if (!serverOK) toast('Running without the server — data is kept in this browser only');
     healTitles();
     // refresh relative times now and then
     setInterval(() => { if (!document.querySelector('[contenteditable="true"]')) { renderIdeas(); renderVideos(); } }, 60000);
