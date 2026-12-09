@@ -13,7 +13,7 @@ A cozy little home page that runs on your own computer: your most-used links, a 
 <!-- TODO: add screenshot docs/screenshot.png -->
 <!-- TODO (owner): GIF of tidy-up key and tile drag: docs/demo.gif -->
 
-**Live demo:** https://alex-antohi.github.io/tidy-nook/ (after Pages is enabled). It runs on invented sample data and keeps your edits in your own browser only.
+**Live demo:** https://alex-antohi.github.io/tidy-nook/. It runs on invented sample data and keeps your edits in your own browser only.
 
 **Tech stack:** Node.js built-in `http`, vanilla HTML/CSS/JS, no dependencies.
 
